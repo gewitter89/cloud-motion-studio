@@ -2,7 +2,7 @@ name: Video Director HyperFrames experiment
 on:
   push:
     branches: [feat/naum-video-director-pilot]
-    paths: ['.github/workflows/video-director-hyperframes.yml']
+    paths: ['.github/workflows/video-director-hyperframes.yml', 'video-director/director.py']
   workflow_dispatch:
 permissions:
   contents: read
