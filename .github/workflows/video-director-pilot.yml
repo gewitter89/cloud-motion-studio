@@ -18,3 +18,18 @@ jobs:
           python3 video-director/director.py compile video-director/demo.json "$RUNNER_TEMP/assets" "$RUNNER_TEMP/project"
           test -s "$RUNNER_TEMP/project/index.html"
           test -s "$RUNNER_TEMP/project/director.json"
+  fallback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
+      - run: |
+          mkdir -p "$RUNNER_TEMP/assets"
+          /usr/bin/python3 video-director/render.py video-director/demo.json "$RUNNER_TEMP/assets" "$RUNNER_TEMP/demo.mp4" --preview
+          ffprobe -v error -show_entries stream=width,height,codec_name:format=duration -of json "$RUNNER_TEMP/demo.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: director-smoke-test
+          path: ${{ runner.temp }}/demo.mp4
+          retention-days: 3
