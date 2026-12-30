@@ -1,0 +1,38 @@
+# NAUM Video Director — isolated pilot
+
+Status: compiler prototype; HyperFrames runtime and VPS deployment not yet verified. No changes to existing production services.
+
+## Local verification
+
+Requires Python 3.10+, Node.js >= 22.19, FFmpeg/ffprobe and a compatible Chrome installation for the actual renderer.
+
+From repository root:
+```sh
+python3 video-director/director.py self-test
+mkdir -p /tmp/naum-director-assets
+python3 video-director/director.py compile video-director/demo.json /tmp/naum-director-assets /tmp/naum-director-demo
+cd /tmp/naum-director-demo
+# Use a verified exact HyperFrames version, not latest.
+npx --yes hyperframes@VERSION doctor
+npx --yes hyperframes@VERSION preview
+```
+
+Render from repository root:
+```sh
+python3 video-director/director.py render /tmp/naum-director-demo VERSION /tmp/naum-director-demo.mp4
+```
+
+Replace VERSION with a verified published version. See https://github.com/heygen-com/hyperframes/tree/main/packages/cli.
+
+Input JSON supports format 9:16, 16:9 or 1:1; 1–30 scenes; duration, title, caption, optional local media basename. Source video is muted in this pilot. Audio mix, word-level karaoke, transitions, agent API and archive integration are not yet implemented. Use existing NAUM Studio for FFmpeg/audio/ASR operations.
+
+## VPS acceptance gates
+
+- Record a baseline of existing services, memory, CPU, free disk and latency before deployment.
+- Use a separate unprivileged container or disposable isolated worker, no bot credentials, no host ports or privileged mounts. Set initial limits to 2 CPU / 2 GiB, one job; abort if measured host headroom is insufficient.
+- Install pinned dependencies only after checking versions and licenses. No paid endpoints or automatic deployment.
+- Run compiler self-test, doctor, check, 9-second smoke render and ffprobe; decode and visually inspect frames; test with owned assets and benchmark.
+- Measure peak memory, render duration and impact on existing bots, then remove the disposable worker if thresholds are exceeded. Never stop or change existing services to make the test pass.
+- Only after passing: add authenticated MCP adapter with allowlisted project IDs, restricted storage, queue, cancellation, timeouts, artifact TTL and no arbitrary shell. Keep current Studio as fallback. No public upload or publication without authorization.
+
+This public repository contains generic code and synthetic demo text only; never commit private videos, audio, credentials or personal project data.
