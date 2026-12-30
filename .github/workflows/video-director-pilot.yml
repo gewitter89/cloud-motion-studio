@@ -1,0 +1,20 @@
+name: Video Director pilot
+on:
+  push:
+    branches: [feat/naum-video-director-pilot]
+    paths: ['video-director/**', '.github/workflows/video-director-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compiler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 video-director/director.py self-test
+      - run: |
+          mkdir -p "$RUNNER_TEMP/assets"
+          python3 video-director/director.py compile video-director/demo.json "$RUNNER_TEMP/assets" "$RUNNER_TEMP/project"
+          test -s "$RUNNER_TEMP/project/index.html"
+          test -s "$RUNNER_TEMP/project/director.json"
