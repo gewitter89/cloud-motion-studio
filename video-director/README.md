@@ -36,3 +36,15 @@ Input JSON supports format 9:16, 16:9 or 1:1; 1–30 scenes; duration, title, ca
 - Only after passing: add authenticated MCP adapter with allowlisted project IDs, restricted storage, queue, cancellation, timeouts, artifact TTL and no arbitrary shell. Keep current Studio as fallback. No public upload or publication without authorization.
 
 This public repository contains generic code and synthetic demo text only; never commit private videos, audio, credentials or personal project data.
+
+
+## Working FFmpeg fallback (offline, no paid API)
+
+Linux dependencies: Python 3, Pillow, FFmpeg, DejaVu fonts. On a disposable Debian/Ubuntu test environment: `apt-get install python3-pil ffmpeg fonts-dejavu-core` (do not install into production without baseline checks).
+
+```sh
+mkdir -p /tmp/naum-director-assets
+python3 video-director/render.py video-director/demo.json /tmp/naum-director-assets /tmp/naum-demo.mp4 --preview
+```
+
+Remove --preview for full HD. In the JSON set a scene's media field to a local photo or video filename, and optionally set top-level audio to a local audio filename. All assets must be within the supplied directory; existing outputs are never overwritten. The fallback uses scene cuts (not transitions), safe-area title overlays, muted source clips, optional independent audio track, and full-file decode QC. It does not implement word-level karaoke or the hosted MCP adapter. Source video/image crops to fill the canvas; review the output for important content. External dependencies and the actual HyperFrames render remain separate gates.
