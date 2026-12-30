@@ -60,13 +60,13 @@ def compile_project(spec, assets, out):
             shutil.copyfile(src, dst)
             url = html.escape("media/" + dst.name, quote=True)
             if src.suffix.lower() in (".mp4", ".webm", ".mov"):
-                tag = f'<video class="clip media" data-start="{start:.3f}" data-duration="{duration:.3f}" data-track-index="0" src="{url}" muted playsinline></video>'
+                tag = f'<video id="scene-{i}-video" class="clip media" data-start="{start:.3f}" data-duration="{duration:.3f}" data-track-index="0" src="{url}" muted playsinline></video>'
             else:
-                tag = f'<img class="clip media" data-start="{start:.3f}" data-duration="{duration:.3f}" data-track-index="0" src="{url}">'
+                tag = f'<img id="scene-{i}-image" class="clip media" data-start="{start:.3f}" data-duration="{duration:.3f}" data-track-index="0" src="{url}">'
         title = html.escape(scene.get("title", ""))
         caption = html.escape(scene.get("caption", ""))
         bg = "transparent" if tag else COLORS[i % len(COLORS)]
-        clips.append(tag + f'<section class="clip panel" data-start="{start:.3f}" data-duration="{duration:.3f}" data-track-index="1" style="background:{bg}"><div class="copy"><h1>{title}</h1><p>{caption}</p></div></section>')
+        clips.append(tag + f'<section id="scene-{i}-panel" class="clip panel" data-start="{start:.3f}" data-duration="{duration:.3f}" data-track-index="1" style="background:{bg}"><div class="copy"><h1>{title}</h1><p>{caption}</p></div></section>')
         start += duration
     source = f'''<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -80,7 +80,7 @@ def compile_project(spec, assets, out):
 h1{{font-size:{round(w*.067)}px;line-height:1.07;margin:0 0 20px}}
 p{{font-size:{round(w*.037)}px;line-height:1.2;margin:0;color:#e0e8f0}}
 </style></head><body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="{total:.3f}" data-width="{w}" data-height="{h}">
+<div id="root" data-composition-id="main" data-no-timeline data-start="0" data-duration="{total:.3f}" data-width="{w}" data-height="{h}">
 {"".join(clips)}
 </div></body></html>'''
     (out / "index.html").write_text(source, encoding="utf-8")
