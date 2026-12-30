@@ -1,0 +1,41 @@
+name: Video Director HyperFrames experiment
+on:
+  push:
+    branches: [feat/naum-video-director-pilot]
+    paths: ['.github/workflows/video-director-hyperframes.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Install exact version
+        run: npm view hyperframes@0.8.143 version && npm install --prefix "$RUNNER_TEMP/hf" hyperframes@0.8.143
+      - name: Compile synthetic project
+        run: |
+          mkdir -p "$RUNNER_TEMP/assets"
+          python3 video-director/director.py compile video-director/demo.json "$RUNNER_TEMP/assets" "$RUNNER_TEMP/project"
+      - name: Check and render
+        run: |
+          cd "$RUNNER_TEMP/project"
+          HF="$RUNNER_TEMP/hf/node_modules/.bin/hyperframes"
+          "$HF" doctor
+          "$HF" lint
+          "$HF" check
+          "$HF" render --output "$RUNNER_TEMP/hyperframes-demo.mp4"
+          ffmpeg -v error -xerror -i "$RUNNER_TEMP/hyperframes-demo.mp4" -f null -
+          ffprobe -v error -show_entries stream=width,height,codec_name:format=duration -of json "$RUNNER_TEMP/hyperframes-demo.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hyperframes-synthetic-demo
+          path: ${{ runner.temp }}/hyperframes-demo.mp4
+          retention-days: 3
