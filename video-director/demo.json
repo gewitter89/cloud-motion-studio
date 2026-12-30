@@ -1,0 +1,20 @@
+{
+  "format": "9:16",
+  "scenes": [
+    {
+      "duration": 3,
+      "title": "NAUM VIDEO DIRECTOR",
+      "caption": "Монтаж по текстовым командам"
+    },
+    {
+      "duration": 3,
+      "title": "Сцены и титры",
+      "caption": "Редактируемый проект"
+    },
+    {
+      "duration": 3,
+      "title": "Облачный экспорт",
+      "caption": "Проверка перед публикацией"
+    }
+  ]
+}

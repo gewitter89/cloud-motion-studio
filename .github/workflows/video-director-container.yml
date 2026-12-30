@@ -1,0 +1,17 @@
+name: Video Director isolated container
+on:
+  push:
+    branches: [feat/naum-video-director-pilot]
+    paths: ['.github/workflows/video-director-container.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t naum-director:pilot-v03 video-director
+      - run: |
+          docker run --rm --network none --cpus=2 --memory=2g --pids-limit=128 --cap-drop=ALL --security-opt=no-new-privileges --read-only --tmpfs /tmp:rw,size=512m,uid=10001,gid=10001 --tmpfs /projects:rw,size=512m,uid=10001,gid=10001 --entrypoint python naum-director:pilot-v03 /app/test_mcp.py
