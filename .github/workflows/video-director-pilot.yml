@@ -33,3 +33,18 @@ jobs:
           name: director-smoke-test
           path: ${{ runner.temp }}/demo.mp4
           retention-days: 3
+  advanced:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
+      - run: |
+          mkdir -p "$RUNNER_TEMP/assets"
+          /usr/bin/python3 video-director/test_store.py
+          /usr/bin/python3 video-director/director_pro.py video-director/demo-pro.json "$RUNNER_TEMP/assets" "$RUNNER_TEMP/batch" --preview --batch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: director-pro-three-formats
+          path: ${{ runner.temp }}/batch/
+          retention-days: 3
