@@ -64,3 +64,28 @@ The advanced renderer supports fade-through-black scene boundaries without short
 ## CI and deployment decision
 
 Advanced CI passed on synthetic assets. HyperFrames 0.8.143 installed successfully in disposable CI, first lint failed on missing timeline registry and clip IDs; compiler corrected and rerun requested. The actual render is a separate gate; do not report it as passed without checking the run. Do not use managed cloud render or credit-bearing services. No production merge or deployment authorized by this branch. Contabo access and host headroom must be verified by an authorized terminal agent before any change. No private user assets in the public repo or Actions artifacts.
+
+
+## v0.3 acceptance (verified Dec 31, 2026)
+
+- HyperFrames 0.8.143 cloud synthetic render PASS: https://github.com/gewitter89/cloud-motion-studio/actions/runs/52855558586
+- AutoCut, BeatCut and MCP stdio SDK handshake with real create/render PASS: https://github.com/gewitter89/cloud-motion-studio/actions/runs/52856308107
+- `autocut.py SOURCE.mp4 NEW.mp4 --seconds 15 --clip 3` selects non-overlapping excerpts by motion/sharpness/exposure, not by meaning. Optional `--music TRACK.wav` replaces source audio and snaps boundaries to estimated spectral onsets. Inspect talking-head cuts against an ASR transcript.
+- `motion3d.py NEW.mp4` generates a small software-rendered 3D cube intro; not a replacement for a full 3D engine. `editor.html` is a portable project editor, not a hosted rendering service.
+- Private NAUM AI CORE 4.2.0 skill saved and read back. Existing Media Studio and app bindings unchanged. New script execution requires an available cloud executor.
+
+## Contabo handoff (not yet deployed)
+
+Only an authorized terminal agent should proceed, after checking current services, free disk, load and RAM. Never stop existing bots or change their files. If headroom is inadequate, abort. The Dockerfile is an untested deployment candidate; verify build and SDK test in a disposable environment before using it on Contabo. Build requires network access; run-time worker is intentionally network-isolated. No exposed ports or credentials. Example after baseline and authorization:
+
+```sh
+cd video-director
+docker build -t naum-director:pilot-v03 .
+docker run --rm --network none --cpus=2 --memory=2g --pids-limit=128 \
+  --cap-drop=ALL --security-opt=no-new-privileges --read-only \
+  --tmpfs /tmp:rw,size=512m,uid=10001,gid=10001 \
+  --tmpfs /projects:rw,size=512m,uid=10001,gid=10001 \
+  --entrypoint python naum-director:pilot-v03 /app/test_mcp.py
+```
+
+No public-facing HTTP gateway is included. Stdio alone does not make the worker remotely callable from ChatGPT. Persistent project storage, authenticated upload/download, rate limits, cancellation, isolation and remote OAuth/API authorization remain explicit deployment gates. Never expose private user media through public GitHub Actions.
